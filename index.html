@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rangmanch Farewell | A Final Bow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --light-gold: #f3e5ab;
+            --deep-red: #4a0404;
+            --curtain-red: #800020;
+            --glass: rgba(255, 255, 255, 0.03);
+            --bg-dark: #050505;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #eee;
+            font-family: 'Raleway', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- THE STAGE & CURTAINS --- */
+        .stage-container {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 40px 20px;
+        }
+
+        .stage-container::before, .stage-container::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 12%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, #3d0202, var(--curtain-red) 10%, #3d0202 20%);
+            z-index: 10;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+        .stage-container::before { left: 0; border-right: 1px solid var(--gold); }
+        .stage-container::after { right: 0; border-left: 1px solid var(--gold); }
+
+        canvas#bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- LOGO SECTION OPTIMIZATION --- */
+        .logo-section {
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+        }
+
+        .main-logo-img {
+            width: 700px; /* Adjusted for PC */
+            max-width: 70vw; /* Responsive for Mobile */
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.3));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .sub-logos {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+        }
+
+        .sub-logo-img {
+            width: 320px; /* Adjusted for PC */
+            max-width: 25vw; /* Responsive for Mobile */
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.2));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-section {
+            z-index: 5;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .event-tag {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            letter-spacing: 5px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--gold);
+            padding: 5px 15px;
+            display: inline-block;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 8vw, 5rem);
+            background: linear-gradient(to bottom, #fff, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .sub-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1rem, 4vw, 1.4rem);
+            color: #bbb;
+            margin-bottom: 40px;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 15;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 25px 100px;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .info-card {
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            padding: clamp(30px, 5vw, 60px) clamp(20px, 5vw, 40px);
+            border-radius: 4px;
+            margin-bottom: 80px;
+            text-align: center;
+        }
+
+        .stars-section { padding: 40px 0 100px; }
+        .stars-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 6vw, 3rem); margin-bottom: 15px; }
+        .stars-title span { color: var(--gold); font-style: italic; }
+        .stars-subtitle { color: #999; margin-bottom: 50px; max-width: 650px; }
+
+        .stars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .star-card {
+            background: rgba(74, 4, 4, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 25px 10px;
+            text-align: center;
+            transition: 0.4s;
+        }
+
+        .star-card:hover {
+            background: rgba(74, 4, 4, 0.3);
+            border-color: var(--gold);
+            transform: translateY(-8px);
+        }
+
+        .star-initial {
+            width: 45px; height: 45px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem; color: var(--gold);
+        }
+
+        .star-card:hover .star-initial { background: var(--gold); color: #000; }
+        .star-name { font-size: 0.85rem; font-weight: 400; color: #ddd; }
+
+        .rsvp-form {
+            max-width: 450px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            color: white;
+            font-family: 'Raleway', sans-serif;
+            outline: none;
+        }
+
+        .primary-btn {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 15px 30px;
+            font-family: 'Cinzel';
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.4s;
+            text-decoration: none;
+            display: inline-block;
+            letter-spacing: 2px;
+            width: 100%;
+        }
+
+        .primary-btn:hover {
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .music-btn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 100;
+            background: rgba(0,0,0,0.6); border: 1px solid var(--gold);
+            color: var(--gold); width: 45px; height: 45px; border-radius: 50%;
+            cursor: pointer; backdrop-filter: blur(5px);
+        }
+
+        footer {
+            text-align: center; padding: 40px 20px; font-size: 0.7rem;
+            letter-spacing: 2px; color: #555;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        @media (max-width: 768px) {
+            .stage-container::before, .stage-container::after { width: 5%; }
+            .stars-grid { grid-template-columns: repeat(2, 1fr); }
+            .logo-section { gap: 10px; }
+            .sub-logos { gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="stage-container">
+    <div class="logo-section">
+        <img src="graphic.png" alt="Main Logo" class="main-logo-img">
+        <div class="sub-logos">
+            <img src="rangmanch.png" alt="Sub Logo 1" class="sub-logo-img">
+            <img src="papertech.png" alt="Sub Logo 2" class="sub-logo-img">
+        </div>
+    </div>
+
+    <div class="hero-section">
+        <div class="event-tag">Rangmanch • Graphic Era</div>
+        <h1 class="main-title">A Final Bow</h1>
+        <p class="sub-title">A Farewell Evening in Honour of Our Beloved Seniors</p>
+        <a href="#rsvp" class="primary-btn" style="width: auto;">RESERVE YOUR SEAT</a>
+    </div>
+</div>
+
+<div class="content-wrapper">
+    
+    <div class="info-card reveal">
+        <h2 style="font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 25px;">The Final Act</h2>
+        <p style="max-width: 800px; margin: 0 auto 30px;">Every rehearsal, every performance, and every standing ovation has led to this moment. We invite you to witness the final curtain call for the Class of 2026.</p>
+        
+        <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 40px; border-top: 1px solid rgba(212, 175, 55, 0.1); padding-top: 30px;">
+            <div><p style="color: var(--gold); font-family: 'Cinzel'; font-size: 0.7rem;">DATE</p><p>25th April 2026</p></div>
+            <div><p style="color: var(--gold); font-family: 'Cinzel'; font-size: 0.7rem;">TIME</p><p>2:00 PM onwards</p></div>
+            <div><p style="color: var(--gold); font-family: 'Cinzel'; font-size: 0.7rem;">VENUE</p><p>K.P. NAUTIYAL AUDITORIUM</p></div>
+            <div><p style="color: var(--gold); font-family: 'Cinzel'; font-size: 0.7rem;">LOCATION</p><p>GEHU, Dehradun</p></div>
+        </div>
+    </div>
+
+    <div class="stars-section reveal">
+        <div class="event-tag" style="border: none; padding: 0;"></div>
+        <h2 class="stars-title">Our <span>Stars</span> </h2>
+        <div class="stars-grid">
+            <div class="star-card"><div class="star-initial">N</div><div class="star-name">Nivesh Jain</div></div>
+            <div class="star-card"><div class="star-initial">G</div><div class="star-name">Gargi Gussain</div></div>
+            <div class="star-card"><div class="star-initial">N</div><div class="star-name">Nakul Bora</div></div>
+            <div class="star-card"><div class="star-initial">V</div><div class="star-name">Vansh Thakur</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Astha Chaudhary</div></div>
+            <div class="star-card"><div class="star-initial">S</div><div class="star-name">Saurabh Mehta</div></div>
+            <div class="star-card"><div class="star-initial">D</div><div class="star-name">Divyanshi Mishra</div></div>
+            <div class="star-card"><div class="star-initial">D</div><div class="star-name">Dhruv Gupta</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Ayushi Jaiswal</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Abhay Das</div></div>
+            <div class="star-card"><div class="star-initial">M</div><div class="star-name">Maahi Yadav</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Aashi Gautam</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Avanish Thakur</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Ashay</div></div>
+            <div class="star-card"><div class="star-initial">R</div><div class="star-name">Raj Yadav</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Ashish Tyagi</div></div>
+            <div class="star-card"><div class="star-initial">M</div><div class="star-name">Mahek Kakadiya</div></div>
+            <div class="star-card"><div class="star-initial">P</div><div class="star-name">Pratyaksh Tyagi</div></div>
+            <div class="star-card"><div class="star-initial">Y</div><div class="star-name">Yashwant Prasad</div></div>
+            <div class="star-card"><div class="star-initial">C</div><div class="star-name">Chirag Joshi</div></div>
+            <div class="star-card"><div class="star-initial">H</div><div class="star-name">Honey</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Aditi Gupta</div></div>
+            <div class="star-card"><div class="star-initial">J</div><div class="star-name">Jalaj Pratap</div></div>
+            <div class="star-card"><div class="star-initial">D</div><div class="star-name">Divyanshi Rasotia</div></div>
+            <div class="star-card"><div class="star-initial">L</div><div class="star-name">Lakshay Saini</div></div>
+            <div class="star-card"><div class="star-initial">A</div><div class="star-name">Aditya Jain</div></div>
+            <div class="star-card"><div class="star-initial">S</div><div class="star-name">Shivam Bharti</div>
+        </div>
+    </div>
+
+    <div class="info-card reveal" id="rsvp">
+        <h2 style="font-family: 'Playfair Display'; margin-bottom: 20px;">The Registry</h2>
+        <div id="countdown" style="font-family: 'Cinzel'; color: var(--gold); font-size: 1.2rem; margin-bottom: 30px;"></div>
+        
+        <form id="rsvpForm" action="https://formspree.io/f/xjgjaqgb" method="POST" class="rsvp-form">
+            <div class="input-group">
+                <label>FULL NAME</label>
+                <input type="text" name="Guest Name" placeholder="Enter your name" required>
+            </div>
+            <input type="text" name="_gotcha" style="display:none">
+            <button type="submit" class="primary-btn">CONFIRM MY PRESENCE</button>
+        </form>
+        
+        <div id="thankYouMsg" style="display:none; color: var(--gold); font-family: 'Cinzel'; margin-top: 20px;">
+            ✨ RSVP RECEIVED • SEE YOU AT THE SHOW
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>CRAFTED WITH PASSION BY RANGMANCH CREATIVE</p>
+    <p>© 2026 GRAPHIC ERA GROUP OF INSTITUTIONS • DEHRADUN</p>
+</footer>
+
+<button class="music-btn" onclick="toggleMusic()">♪</button>
+<audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+<script>
+    const canvas = document.getElementById("bg");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function initCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 1.5;
+            this.speedY = Math.random() * 0.4 + 0.1;
+            this.opacity = Math.random();
+        }
+        update() {
+            this.y -= this.speedY;
+            if (this.y < 0) this.reset();
+        }
+        draw() {
+            ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+            ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas(); animate();
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('active');
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    const targetDate = new Date("April 25, 2026 14:00:00").getTime();
+    setInterval(() => {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById("countdown").innerText = (diff > 0) ? `${d}D : ${h}H : ${m}M : ${s}S` : "THE SHOW HAS BEGUN";
+    }, 1000);
+
+    const music = document.getElementById("bgMusic");
+    function toggleMusic() {
+        music.paused ? music.play() : music.pause();
+    }
+
+    var form = document.getElementById("rsvpForm");
+    async function handleSubmit(event) {
+      event.preventDefault();
+      var data = new FormData(event.target);
+      fetch(event.target.action, {
+        method: form.method,
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      }).then(response => {
+        if (response.ok) {
+          form.style.display = "none";
+          document.getElementById("thankYouMsg").style.display = "block";
+        } else {
+          alert("Oops! There was a problem submitting your RSVP");
+        }
+      });
+    }
+    form.addEventListener("submit", handleSubmit);
+</script>
+
+</body>
+</html>
